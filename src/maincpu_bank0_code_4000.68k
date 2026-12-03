@@ -1179,9 +1179,10 @@ lb0_random_45b1:                        	| [global]
 	move.l	a5,-(sp)                        	| [$45b1: pshs   dp,b] [freq=low, count=0%]
 	moveq	#0,d0                            	| [$45b3: clra] [freq=low, count=0%]
 	SET_DP_FROM_A                          	| [$45b4: tfr    a,dp] direct page 0 [freq=low, count=0%]
-	move.b	#0x04,d1                        	| [$45b6: ldb    #$04] [freq=low, count=0%]
+	moveq	#0x04-1,d1                        	| [$45b6: ldb    #$04] [freq=low, count=0%]
 	OP_W_ON_DP_ADDRESS	addq,0x43,#1         | [$45b8: inc    $43] [freq=low, count=0%]
 	OP_W_ON_DP_ADDRESS	addq,0x45,#1         | [$45ba: inc    $45] [freq=low, count=0%]
+	CLR_XC_FLAGS
 lb0_45bc:
 	GET_DP_ADDRESS	0x44                    	| [$45bc: ror    $44] [freq=low, count=2%]
 	move.b	(a0),d6	| [$45bc: ror    $44] [freq=low, count=2%]
@@ -1204,8 +1205,8 @@ lb0_45bc:
 	addx.b	d6,d0                         	| [...]
 	OP_W_ON_DP_ADDRESS	move,0x45,d0         | [$45c8: sta    $45] [freq=low, count=1%]
 lb0_45ca:
-	subq.b	#1,d1                           	| [$45ca: decb] [freq=low, count=2%]
-	jne	lb0_45bc                           	| [$45cb: bne    $45bc] [freq=low, count=2%]
+											| [$45ca: decb] [freq=low, count=2%]
+	dbf	d1,lb0_45bc                           	| [$45cb: bne    $45bc] [freq=low, count=2%]
 	OP_R_ON_DP_ADDRESS	move,0x44,d0         | [$45cd: lda    $44] [freq=low, count=0%]
 	GET_DP_ADDRESS	0x46                    	| [$45cf: adca   $46] [freq=low, count=0%]
 	move.b	(a0),d6	| [...]

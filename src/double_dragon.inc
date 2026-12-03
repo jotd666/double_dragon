@@ -291,6 +291,7 @@ okay\@:
 	move.b	(\src),\dest
 	ror.w	#8,\dest
 	move.b	(1,\src),\dest
+	tst.w	\dest   | else flags are incorrect
 	.endm
 
 	.macro	MOVE_W_FROM_REG    src,dest
