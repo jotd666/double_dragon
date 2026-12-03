@@ -2072,37 +2072,22 @@ lb5_5804:
 	movem.l	(sp)+,D0/D1/d2/d3/d4           	| [$5806: puls   d,dp,x,y,u,pc]
 	rts                                    	| [...]
 
+* optimized by Claude
 lb5_580e:
-	movem.l	D0/D1/d3/d4,-(sp)              	| [$580e: pshs   u,y,dp,d] [freq=medium, count=40%]
-	move.l	a5,-(sp)                        	| [$580e: pshs   u,y,dp,d] [freq=medium, count=40%]
-	subq.w	#0x1,d5                         	| [$5810: leas   -$1,s] [alloc_locals] [freq=medium, count=40%]
-	move.w	#0x075b,d2                      	| [$5812: ldx    #$075b] [freq=medium, count=40%]
-	GET_REG_ADDRESS	0,d5                   	| [$5815: clr    ,s] [local] [freq=medium, count=40%]
-	clr.b	(a0)                         	| [...]
-lb5_5817:
-	GET_REG_ADDRESS	0,d2                   	| [$5817: lda    ,x] [freq=medium, count=40%]
-	move.b	(a0),d0                         	| [...]
-	jmi	lb5_581f                           	| [$5819: bmi    $581f] [freq=medium, count=40%]
-	SET_XC_FLAGS                           	| [$581b: orcc   #$01] [freq=medium, count=40%]
-	jra	lb5_582c                           	| [$581d: bra    $582c] [freq=medium, count=40%]
-lb5_581f:
-	move.b	#0x21,d1                        	| [$581f: ldb    #$21]
-	ABX                                    	| [$5821: abx]
-	GET_REG_ADDRESS	0,d5                   	| [$5822: inc    ,s] [local]
-	addq.b	#1,(a0)                         	| [...]
-	| [$5824: lda    ,s] [local]
-	move.b	(a0),d0                         	| [...]
-	cmp.b	#0x10,d0                         	| [$5826: cmpa   #$10]
-	jcs	lb5_5817                           	| [$5828: bcs    $5817]
-	CLR_XC_FLAGS                           	| [$582a: andcc  #$fe]
-lb5_582c:
-	PUSH_SR  | save carry
-	addq.w	#0x1,d5                         	| [$582c: leas   $1,s] [free_locals] [freq=medium, count=40%]
-	POP_SR  | restore carry
-	move.l	(sp)+,a5
-	STORE_DP_IN_MEMORY
-	movem.l	(sp)+,D0/D1/d3/d4              	| [$582e: puls   d,dp,y,u,pc] [freq=medium, count=40%]
-	rts                                    	| [...]
+	move.w	#0x075b,d2
+	moveq	#0x10-1,d6
+	GET_REG_ADDRESS	0,d2
+0:
+	tst.b	(a0)
+	jpl	1f
+	lea	(0x21,a0),a0
+	add.w	#0x21,d2
+	dbf	d6,0b
+	CLR_XC_FLAGS                       | X = 0x096b, like the original
+	rts
+1:
+	SET_XC_FLAGS
+	rts                               	| [...]
 
 lb5_5830:
 	OP_R_ON_DP_ADDRESS	move,current_level_0036,d0| [$5830: lda    current_level_0036] [freq=low, count=20%]

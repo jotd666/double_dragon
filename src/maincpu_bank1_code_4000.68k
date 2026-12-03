@@ -293,135 +293,100 @@ lb1_4129:
 	move.w	#0x2001,d4                      	| [$4150: ldu    #$2001] fill exchange zone [freq=low, count=22%]
 	moveq	#0,d1                            	| [$4153: clrb] [freq=low, count=22%]
 * loop
+* a2 = &object (mirror of X), a3 = &exchange slot (mirror of U)
+* d2/d4 are kept exactly as the 6809 code leaves X/U
 lb1_4154:
-	moveq	#0,d6                            	| [...]
-	move.b	d1,d6                           	| [...] as byte
-	DO_EXTB	d6                             	| [...] with sign extension
-	GET_REG_ADDRESS_FROM_REG	d6,d3         	| [$4154: ldx    b,y] load source offset [freq=medium, count=44%]
-	MOVE_W_TO_REG	a0,d2                         	| [...]
-	GET_REG_ADDRESS	0x1,d2                 	| [$4156: lda    $1,x] load data [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0,d4                   	| [$4158: sta    ,u] store in exchange zone [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x2,d2                 	| [$415a: lda    $2,x] repeat ad nauseam [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x1,d4                 	| [$415c: sta    $1,u] [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x4,d2                 	| [$415e: lda    $4,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x2,d4                 	| [$4160: sta    $2,u] [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x5,d2                 	| [$4162: lda    $5,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x3,d4                 	| [$4164: sta    $3,u] [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x6,d2                 	| [$4166: lda    $6,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x4,d4                 	| [$4168: sta    $4,u] [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x7,d2                 	| [$416a: lda    $7,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x5,d4                 	| [$416c: sta    $5,u] [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x8,d2                 	| [$416e: lda    $8,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x6,d4                 	| [$4170: sta    $6,u] [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x9,d2                 	| [$4172: lda    $9,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x7,d4                 	| [$4174: sta    $7,u] [freq=medium, count=44%]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x16,d2                	| [$4176: lda    $16,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	and.b	#0x06,d0                         	| [$4179: anda   #$06] [freq=medium, count=44%]
-	jeq	lb1_418f                           	| [$417b: beq    $418f] [freq=medium, count=44%]
-	GET_REG_ADDRESS	0x2d,d2                	| [$417d: ldx    $2d,x]
-	MOVE_W_TO_REG	a0,d2                         	| [...]
-	GET_REG_ADDRESS	0x1,d2                 	| [$4180: lda    $1,x]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0,d4                   	| [$4182: sta    ,u]
-	move.b	d0,(a0)                         	| [...]
-	GET_REG_ADDRESS	0x16,d2                	| [$4184: lda    $16,x]
-	move.b	(a0),d0                         	| [...]
-	and.b	#0x02,d0                         	| [$4187: anda   #$02]
-	jeq	lb1_418f                           	| [$4189: beq    $418f]
-	GET_REG_ADDRESS	0x2,d2                 	| [$418b: lda    $2,x]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x1,d4                 	| [$418d: sta    $1,u]
-	move.b	d0,(a0)                         	| [...]
+	moveq	#0,d6                           | B < 0x20 (capped by push_one_sprite): no DO_EXTB needed
+	move.b	d1,d6
+	GET_REG_ADDRESS_FROM_REG	d6,d3           | [$4154: ldx    b,y] load source offset
+	MOVE_W_TO_REG	a0,d2
+	GET_REG_ADDRESS	0,d4                    | U
+	move.l	a0,a3
+	GET_REG_ADDRESS	0,d2                    | X
+	move.l	a0,a2
+	.ifdef	NO68020
+	move.b	(1,a2),(a3)                     | [$4156..$4174: 8 x lda n,x / sta m,u]
+	move.b	(2,a2),(1,a3)
+	move.b	(4,a2),(2,a3)
+	move.b	(5,a2),(3,a3)
+	move.b	(6,a2),(4,a3)
+	move.b	(7,a2),(5,a3)
+	move.b	(8,a2),(6,a3)
+	move.b	(9,a2),(7,a3)
+	.else
+	move.w	(1,a2),(a3)                     | misaligned accesses are fine on 020+
+	move.l	(4,a2),(2,a3)
+	move.w	(8,a2),(6,a3)
+	.endif
+	move.b	(0x16,a2),d0                    | [$4176: lda    $16,x]
+	and.b	#0x06,d0                        | [$4179: anda   #$06]
+	jeq	lb1_4191                        | [$417b: beq    $418f] X unchanged: skip the reload
+	GET_REG_ADDRESS	0x2d,d2                 | [$417d: ldx    $2d,x] linked object
+	MOVE_W_TO_REG	a0,d2
+	GET_REG_ADDRESS	0,d2
+	move.b	(1,a0),(a3)                     | [$4180: lda $1,x / sta ,u]
+	btst	#1,(0x16,a0)                    | [$4184: lda $16,x / anda #$02]
+	jeq	lb1_418f                        | [$4189: beq    $418f]
+	move.b	(2,a0),(1,a3)                   | [$418b: lda $2,x / sta $1,u]
 lb1_418f:
-	moveq	#0,d6                            	| [...]
-	move.b	d1,d6                           	| [...] as byte
-	DO_EXTB	d6                             	| [...] with sign extension
-	GET_REG_ADDRESS_FROM_REG	d6,d3         	| [$418f: ldx    b,y] [freq=medium, count=44%]
-	MOVE_W_TO_REG	a0,d2                         	| [...]
-	GET_REG_ADDRESS	0x1b,d2                	| [$4191: lda    $1b,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	and.b	#0x3f,d0                         	| [$4194: anda   #$3f] [freq=medium, count=44%]
-	cmp.b	#0x06,d0                         	| [$4196: cmpa   #$06] [freq=medium, count=44%]
-	jeq	lb1_41b0                           	| [$4198: beq    $41b0] [freq=medium, count=44%]
-	cmp.b	#0x0a,d0                         	| [$419a: cmpa   #$0a] [freq=medium, count=44%]
-	jeq	lb1_41b0                           	| [$419c: beq    $41b0] [freq=medium, count=44%]
-	cmp.b	#0x08,d0                         	| [$419e: cmpa   #$08] [freq=medium, count=44%]
-	jeq	lb1_41b0                           	| [$41a0: beq    $41b0] [freq=medium, count=44%]
-	cmp.b	#0x07,d0                         	| [$41a2: cmpa   #$07] [freq=medium, count=44%]
-	jne	lb1_41ce                           	| [$41a4: bne    $41ce] [freq=medium, count=44%]
-	GET_REG_ADDRESS	0x1,d2                 	| [$41a6: lda    $1,x] [freq=low, count=17%]
-	move.b	(a0),d0                         	| [...]
-	cmp.b	#0x04,d0                         	| [$41a8: cmpa   #$04] [freq=low, count=17%]
-	jcs	lb1_41ce                           	| [$41aa: bcs    $41ce] [freq=low, count=17%]
-	cmp.b	#0x08,d0                         	| [$41ac: cmpa   #$08] [freq=low, count=7%]
-	jcc	lb1_41ce                           	| [$41ae: bcc    $41ce] [freq=low, count=7%]
+	moveq	#0,d6
+	move.b	d1,d6
+	GET_REG_ADDRESS_FROM_REG	d6,d3           | [$418f: ldx    b,y]
+	MOVE_W_TO_REG	a0,d2
+	GET_REG_ADDRESS	0,d2
+	move.l	a0,a2
+lb1_4191:
+	move.b	(0x1b,a2),d0                    | [$4191: lda    $1b,x]
+	and.b	#0x3f,d0                        | [$4194: anda   #$3f]
+	cmp.b	#0x06,d0                        | [$4196: cmpa   #$06]
+	jeq	lb1_41b0
+	cmp.b	#0x0a,d0                        | [$419a: cmpa   #$0a]
+	jeq	lb1_41b0
+	cmp.b	#0x08,d0                        | [$419e: cmpa   #$08]
+	jeq	lb1_41b0
+	cmp.b	#0x07,d0                        | [$41a2: cmpa   #$07]
+	jne	lb1_41ce
+	move.b	(1,a2),d0                       | [$41a6: lda    $1,x]
+	cmp.b	#0x04,d0                        | [$41a8: cmpa   #$04]
+	jcs	lb1_41ce
+	cmp.b	#0x08,d0                        | [$41ac: cmpa   #$08]
+	jcc	lb1_41ce
 lb1_41b0:
-	GET_REG_ADDRESS	0x1,d2                 	| [$41b0: lda    $1,x]
-	move.b	(a0),d0                         	| [...]
-	cmp.b	#0x02,d0                         	| [$41b2: cmpa   #$02]
-	jcc	lb1_41bf                           	| [$41b4: bcc    $41bf]
-	GET_REG_ADDRESS	0x16,d2                	| [$41b6: lda    $16,x]
-	move.b	(a0),d0                         	| [...]
-	and.b	#0x06,d0                         	| [$41b9: anda   #$06]
-	jeq	lb1_41ce                           	| [$41bb: beq    $41ce]
-	jra	lb1_41c2                           	| [$41bd: bra    $41c2]
+	cmp.b	#0x02,(1,a2)                    | [$41b0: lda $1,x / cmpa #$02]
+	jcc	lb1_41bf
+	move.b	(0x16,a2),d0                    | [$41b6: lda    $16,x]
+	and.b	#0x06,d0                        | [$41b9: anda   #$06]
+	jeq	lb1_41ce
+	jra	lb1_41c2
 lb1_41bf:
-	GET_REG_ADDRESS	0x2d,d2                	| [$41bf: ldx    $2d,x]
-	MOVE_W_TO_REG	a0,d2                         	| [...]
+	GET_REG_ADDRESS	0x2d,d2                 | [$41bf: ldx    $2d,x]
+	MOVE_W_TO_REG	a0,d2
+	GET_REG_ADDRESS	0,d2
+	move.l	a0,a2
 lb1_41c2:
-	GET_REG_ADDRESS	0x1,d2                 	| [$41c2: lda    $1,x] 
-	move.b	(a0),d0                         	| [...]
-	                               	| [$41c4: cmpa   #$00]
-	jeq	lb1_41ce                           	| [$41c6: beq    $41ce]
-	GET_REG_ADDRESS	0,d4                   	| [$41c8: lda    ,u]
-	move.b	(a0),d0                         	| [...]
-	or.b	#0x80,d0                          	| [$41ca: ora    #$80]
-	| [$41cc: sta    ,u]
-	move.b	d0,(a0)                         	| [...]
+	tst.b	(1,a2)                          | [$41c2: lda $1,x / cmpa #0]
+	jeq	lb1_41ce
+	or.b	#0x80,(a3)                      | [$41c8: lda ,u / ora #$80 / sta ,u]
 lb1_41ce:
-	GET_REG_ADDRESS	0x1,d2                 	| [$41ce: lda    $1,x] [freq=medium, count=44%]
-	move.b	(a0),d0                         	| [...]
-	cmp.b	#0x02,d0                         	| [$41d0: cmpa   #$02] [freq=medium, count=44%]
-	jcc	lb1_41e3                           	| [$41d2: bcc    $41e3] [freq=medium, count=44%]
-	GET_REG_ADDRESS	0x2d,d2                	| [$41d4: ldx    $2d,x] [freq=low, count=22%]
-	MOVE_W_TO_REG	a0,d2                         	| [...]
-	GET_REG_ADDRESS	0x1,d2                 	| [$41d7: lda    $1,x] [freq=low, count=22%]
-	move.b	(a0),d0                         	| [...]
-	cmp.b	#0x02,d0                         	| [$41d9: cmpa   #$02] [freq=low, count=22%]
-	jcc	lb1_41e3                           	| [$41db: bcc    $41e3] [freq=low, count=22%]
-	GET_REG_ADDRESS	0,d4                   	| [$41dd: lda    ,u] [freq=low, count=22%]
-	move.b	(a0),d0                         	| [...]
-	and.b	#0x7f,d0                         	| [$41df: anda   #$7f] [freq=low, count=22%]
-	| [$41e1: sta    ,u]
-	move.b	d0,(a0)                         	| [...]
+	cmp.b	#0x02,(1,a2)                    | [$41ce: lda $1,x / cmpa #$02]
+	jcc	lb1_41e3
+	GET_REG_ADDRESS	0x2d,d2                 | [$41d4: ldx    $2d,x]
+	MOVE_W_TO_REG	a0,d2
+	GET_REG_ADDRESS	0,d2
+	cmp.b	#0x02,(1,a0)                    | [$41d7: lda $1,x / cmpa #$02]
+	jcc	lb1_41e3
+	and.b	#0x7f,(a3)                      | [$41dd: lda ,u / anda #$7f / sta ,u]
 lb1_41e3:
-	add.w	#0x8,d4                          	| [$41e3: leau   $8,u] [freq=medium, count=44%]
-	add.b	#0x02,d1                         	| [$41e5: addb   #$02] [freq=medium, count=44%]
-	GET_ADDRESS	nb_objects_to_convert_03a1 	| [$41e7: cmpb   nb_objects_to_convert_03a1] [freq=medium, count=44%]
-	cmp.b	(a0),d1                          	| [...]
-	jcs	lb1_4154                           	| [$41ea: lbcs   $4154] loop back [freq=medium, count=44%]
+	addq.w	#8,d4                           | [$41e3: leau   $8,u]
+	addq.b	#2,d1                           | [$41e5: addb   #$02]
+	GET_ADDRESS	nb_objects_to_convert_03a1  | [$41e7: cmpb   nb_objects_to_convert_03a1]
+	cmp.b	(a0),d1
+	jcs	lb1_4154                        | [$41ea: lbcs   $4154] loop back
 	MAKE_D
-	exg	d1,d4                              	| [$41ee: exg    d,u] [freq=low, count=22%]
+	exg	d1,d4                           | [$41ee: exg    d,u]
 	MAKE_A
-	GET_ADDRESS	subcpu_shared_2000         	| [$41f0: stb    subcpu_shared_2000] set data in exchange memory: number of sprites (??) to process [freq=low, count=22%]
-	move.b	d1,(a0)                         	| [...]
+	GET_ADDRESS	subcpu_shared_2000          | [$41f0: stb    subcpu_shared_2000]
+	move.b	d1,(a0)
 lb1_41f3:
 	OP_R_ON_DP_ADDRESS	move,bank_switch_copy_3a,d0| [$41f3: lda    bank_switch_copy_3a] [freq=low, count=22%]
 	and.b	#0xef,d0                         	| [$41f5: anda   #$ef] [freq=low, count=22%]

@@ -13,14 +13,14 @@ lb4_4000:                               	| [global]
 	move.w	#0x0b4a,d4                      	| [$4002: ldu    #$0b4a] [freq=low, count=6%]
 	move.b	#0x0b,d0                        	| [$4005: lda    #$0b] [freq=low, count=6%]
 	SET_DP_FROM_A                          	| [$4007: tfr    a,dp] direct page = $B (only time where it's not 0) [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x4a             | [$4009: clr    $4a] [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x4b             | [$400b: clr    $4b] [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x4c             | [$400d: clr    $4c] [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x4d             | [$400f: clr    $4d] [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x6e             | [$4011: clr    $6e] [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x6f             | [$4013: clr    $6f] [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x70             | [$4015: clr    $70] [freq=low, count=6%]
-	OP_1_ON_DP_ADDRESS	clr,0x71             | [$4017: clr    $71] [freq=low, count=6%]
+	clr.l	(0x4A,a5)             | [$4009: clr    $4a] [freq=low, count=6%]
+	             | [$400b: clr    $4b] [freq=low, count=6%]
+	             | [$400d: clr    $4c] [freq=low, count=6%]
+	             | [$400f: clr    $4d] [freq=low, count=6%]
+	clr.l	(0x6E,a5)             | [$4011: clr    $6e] [freq=low, count=6%]
+	             | [$4013: clr    $6f] [freq=low, count=6%]
+	             | [$4015: clr    $70] [freq=low, count=6%]
+	             | [$4017: clr    $71] [freq=low, count=6%]
 	GET_DP_ADDRESS	0x54                    	| [$4019: stx    $54] [freq=low, count=6%]
 	MOVE_W_FROM_REG	d2,a0                         	| [...]
 	move.w	#0x0b31,d2                      	| [$401b: ldx    #$0b31] [freq=low, count=6%]
@@ -179,10 +179,10 @@ lb4_40e6:
 	add.b	#0x0d,d1                         	| [$40ef: addb   #$0d] [freq=low, count=25%]
 	ABX                                    	| [$40f1: abx] [freq=low, count=25%]
 	GET_REG_ADDRESS	0,d2                   	| [$40f2: lda    ,x] [freq=low, count=25%]
-	move.b	(a0),d0                         	| [...]
-	GET_REG_ADDRESS	0x1,d2                 	| [$40f4: ora    $1,x] [freq=low, count=25%]
-	or.b	(a0),d0                           	| [...]
-	GET_REG_ADDRESS	0x2,d2                 	| [$40f6: ora    $2,x] [freq=low, count=25%]
+	move.b	(a0)+,d0                         	| [...]
+	                 	| [$40f4: ora    $1,x] [freq=low, count=25%]
+	or.b	(a0)+,d0                           	| [...]
+	                 	| [$40f6: ora    $2,x] [freq=low, count=25%]
 	or.b	(a0),d0                           	| [...]
 	jeq	lb4_412f                           	| [$40f8: beq    $412f] [freq=low, count=25%]
 	GET_REG_ADDRESS	0,d2                   	| [$40fa: ldb    ,x] [freq=low, count=7%]
@@ -496,9 +496,7 @@ lb4_4258:
 	lsr.b	#1,d0                            	| [$4258: lsra] [freq=low, count=33%]
 	jcs	lb4_425f                           	| [$4259: bcs    $425f] [freq=low, count=33%]
 	GET_REG_ADDRESS	0,d2                   	| [$425b: clr    ,x] [freq=low, count=27%]
-	clr.b	(a0)                         	| [...]
-	| [$425d: dec    ,x]
-	subq.b	#1,(a0)                         	| [...]
+	st.b	(a0)                         	| | [$425d: dec    ,x]
 lb4_425f:
 	addq.w	#0x1,d2                         	| [$425f: leax   $1,x] [freq=low, count=33%]
 	subq.b	#1,d1                           	| [$4261: decb] [freq=low, count=33%]
@@ -1023,17 +1021,25 @@ lb4_44e0:
 	rts                                    	| [$44e6: rts] [freq=low, count=5%]
 
 lb4_4507:
-	move.w	#0x075b,d2                      	| [$4507: ldx    #$075b] [freq=low, count=6%]
-	GET_DP_ADDRESS	0x56                    	| [$450a: stx    $56] [freq=low, count=6%]
-	MOVE_W_FROM_REG	d2,a0                         	| [...]
-	move.b	#0x10,d1                        	| [$450c: ldb    #$10] [freq=low, count=6%]
+	move.w	#0x075b,d2
+	move.b	#0x10,d1
 lb4_450e:
-	move.l	d1,-(sp)                        	| [$450e: pshs   b] [freq=high, count=100%]
-	GET_REG_ADDRESS	0,d2                   	| [$4510: tst    ,x] [freq=high, count=100%]
-	tst.b	(a0)                             	| [...]
-	jpl	lb4_452e                           	| [$4512: bpl    $452e] [freq=high, count=100%]
-	GET_REG_ADDRESS	0x17,d2                	| [$4514: lda    $17,x]
-	move.b	(a0),d0                         	| [...]
+	GET_REG_ADDRESS	0,d2
+	tst.b	(a0)
+	jmi	lb4_4514
+lb4_4530:
+	add.w	#0x21,d2
+	subq.b	#1,d1
+	jne	lb4_450e
+	GET_DP_ADDRESS	0x56               | leave $56 as the original does
+	MOVE_W_FROM_REG	d2,a0
+	rts
+lb4_4514:
+	GET_DP_ADDRESS	0x56               | the routines called here read X from $56
+	MOVE_W_FROM_REG	d2,a0
+	move.l	d1,-(sp)
+	GET_REG_ADDRESS	0x17,d2
+	move.b	(a0),d0
 	move.w	#0x453b,d2                      	| [$4517: ldx    #$453b]
     st	d1                            | [$451a: ldb    #$ff]
     GET_REG_BANK_ADDRESS    0,d2                       |
@@ -1061,16 +1067,12 @@ lb4_4528:
 10:
 	jsr	(a0)   | [$452b: jsr    [$01,X]]
 lb4_452e:
-	GET_DP_ADDRESS	0x56                    	| [$452e: ldx    $56] [freq=high, count=100%]
-	MOVE_W_TO_REG	a0,d2                         	| [...]
-	add.w	#0x21,d2                         	| [$4530: leax   $21,x] [freq=high, count=100%]
-	GET_DP_ADDRESS	0x56                    	| [$4533: stx    $56] [freq=high, count=100%]
-	MOVE_W_FROM_REG	d2,a0                         	| [...]
-	movem.l	(sp)+,d1                       	| [$4535: puls   b] [freq=high, count=100%]
-	subq.b	#1,d1                           	| [$4537: decb] [freq=high, count=100%]
-	jne	lb4_450e                           	| [$4538: bne    $450e] [freq=high, count=100%]
-	rts                                    	| [$453a: rts] [freq=low, count=6%]
-
+	* optimized by Claude, very frequently called
+	GET_DP_ADDRESS	0x56
+	MOVE_W_TO_REG	a0,d2
+	move.l	(sp)+,d1
+	jra	lb4_4530
+	
 *453B:  01 4546 45B9 04 45AC 45C4 FF
 
 lb4_4546:

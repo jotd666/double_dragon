@@ -810,9 +810,9 @@ gameloop_8389:
 	jbsr	l_fef5                            	| [$83a8: jsr    $fef5] [freq=low, count=4%]
 	jbsr	l_fcc8                            	| [$83ab: jsr    $fcc8] [freq=low, count=4%]
 	jbsr	l_b7ca                            	| [$83ae: jsr    $b7ca] [freq=low, count=4%]
-	jbsr	switch_to_bank_5_fc82             	| [$83b1: jsr    switch_to_bank_5_fc82] [freq=low, count=4%]
+	*jbsr	switch_to_bank_5_fc82             	| [$83b1: jsr    switch_to_bank_5_fc82] [freq=low, count=4%]
 	jbsr	lb5_405d                          	| [$83b4: jsr    lb5_405d] [freq=low, count=4%]
-	jbsr	switch_to_bank_0_fc8f             	| [$83b7: jsr    switch_to_bank_0_fc8f] [freq=low, count=4%]
+	*jbsr	switch_to_bank_0_fc8f             	| [$83b7: jsr    switch_to_bank_0_fc8f] [freq=low, count=4%]
 	jbsr	l_ff01                            	| [$83ba: jsr    $ff01] [freq=low, count=4%]
 	jbsr	l_ff5e                            	| [$83bd: jsr    $ff5e] [freq=low, count=4%]
 	jbsr	l_844a                            	| [$83c0: jsr    $844a] [freq=low, count=4%]
@@ -16174,15 +16174,15 @@ l_ff01:
 	jra	lb0_488c                           	| [$ff04: jmp    lb0_488c]
 
 push_one_sprite_entry_ff10:             	| [global]
-	jbsr	save_and_switch_to_bank_1_fda0    	| [$ff10: jsr    save_and_switch_to_bank_1_fda0] [freq=low, count=8%]
-	jbsr	lb1_push_one_sprite_entry_4000    	| [$ff13: jsr    lb1_push_one_sprite_entry_4000] [freq=low, count=8%]
-	jra	restore_previous_bank_fdb2        	| [$ff16: jsr    restore_previous_bank_fdb2] [freq=low, count=8%]
+	*jbsr	save_and_switch_to_bank_1_fda0    	| [$ff10: jsr    save_and_switch_to_bank_1_fda0] [freq=low, count=8%]
+	jra	lb1_push_one_sprite_entry_4000    	| [$ff13: jsr    lb1_push_one_sprite_entry_4000] [freq=low, count=8%]
+	*jra	restore_previous_bank_fdb2        	| [$ff16: jsr    restore_previous_bank_fdb2] [freq=low, count=8%]
 	                                    	| [$ff19: rts] [freq=low, count=8%]
 
 subcpu_processing_ff1a:
-	jbsr	save_and_switch_to_bank_1_fda0    	| [$ff1a: jsr    save_and_switch_to_bank_1_fda0] [freq=low, count=4%]
-	jbsr	lb1_subcpu_processing_4003        	| [$ff1d: jsr    lb1_subcpu_processing_4003] [freq=low, count=4%]
-	jra	restore_previous_bank_fdb2        	| [$ff20: jsr    restore_previous_bank_fdb2] [freq=low, count=4%]
+	*jbsr	save_and_switch_to_bank_1_fda0    	| [$ff1a: jsr    save_and_switch_to_bank_1_fda0] [freq=low, count=4%]
+	jra	lb1_subcpu_processing_4003        	| [$ff1d: jsr    lb1_subcpu_processing_4003] [freq=low, count=4%]
+	*jra	restore_previous_bank_fdb2        	| [$ff20: jsr    restore_previous_bank_fdb2] [freq=low, count=4%]
 	                                    	| [$ff23: rts] [freq=low, count=4%]
 
 save_and_switch_to_bank_0_ff24:

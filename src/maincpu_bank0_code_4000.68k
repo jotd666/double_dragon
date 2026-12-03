@@ -600,27 +600,27 @@ lb0_4228:
 	POP_SR                                 	| [$422f: puls   cc,d,x,y,u,pc]
 	rts                                    	| [...]
 
-lb0_update_sprite_memory_4231:          	| [global]
-	move.w	#sprite_memory_2081,d2          	| [$4231: ldx    #sprite_memory_2081] source: subcpu exchange memory [freq=low, count=0%]
-	move.w	#sprite_memory_2800,d3          	| [$4234: ldy    #sprite_memory_2800] destination: sprite memory [freq=low, count=0%]
 	* optimized manually because often called
-	GET_REG_ADDRESS	0,d3                   	| [$423a: std    ,y++] [freq=high, count=100%]
-	move.l	a0,a2
-	GET_REG_ADDRESS	0,d2                   	| [$4238: ldd    ,x++] [freq=high, count=100%]
-lb0_4238:
-	addq.w	#2,d2                           	| [...]
-	.ifdef	MC68020
-	move.w	(a0)+,d1	| odd addresses are slow to read but still faster than byte per byte
+	* then Claude proposed its version that is probably even faster
+lb0_update_sprite_memory_4231:          | [global]
+	GET_ADDRESS	sprite_memory_2800
+	move.l	a0,a2                      | destination (even)
+	GET_ADDRESS	sprite_memory_2081     | source (odd)
+	moveq	#380/4-1,d6                | 0x2081..0x21fc
+0:
+	.ifdef	NO68020
+	move.b	(a0)+,(a2)+
+	move.b	(a0)+,(a2)+
+	move.b	(a0)+,(a2)+
+	move.b	(a0)+,(a2)+
 	.else
-	* odd addresses aren't supported
-	LOAD_D                                 	| [$4238: ldd    ,x++] [freq=high, count=100%]
-	addq.w	#2,a0
+	move.l	(a0)+,(a2)+                | misaligned read is fine on 020+
 	.endif
-	move.w	d1,(a2)+   	| [$423a: std    ,y++] [freq=high, count=100%]
-	cmp.w	#0x21fd,d2                       	| [$423c: cmpx   #$21fd] [freq=high, count=100%]
-	jcs	lb0_4238                           	| [$423f: bcs    $4238] [freq=high, count=100%]
-	rts                                    	| [$4241: rts] [freq=low, count=0%]
-
+	dbf	d6,0b
+	move.w	#0x21fd,d2                 | X/Y as the 6809 loop leaves them
+	move.w	#0x297c,d3
+	rts
+	
 lb0_4242:                               	| [global]
 	move.l	d4,-(sp)                        	| [$4242: pshs   u,dp] [freq=low, count=0%]
 	move.l	a5,-(sp)                        	| [$4242: pshs   u,dp] [freq=low, count=0%]
